@@ -1,0 +1,11 @@
+.env
+*.pyc
+__pycache__/
+aegis.db
+static/charts/
+static/aips/
+*.db-wal
+*.db-shm
+
+# Private risk models (proprietary — never committed)
+models/

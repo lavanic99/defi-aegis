@@ -117,7 +117,7 @@ DeFi Aegis runs a **6-phase agent loop** inspired by institutional risk manageme
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/defi-aegis.git
+git clone https://github.com/lavanic99/defi-aegis.git
 cd defi-aegis
 
 # Copy environment template and fill in your API keys

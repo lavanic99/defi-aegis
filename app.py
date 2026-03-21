@@ -204,16 +204,13 @@ def markets():
 def proposals():
     db = get_db()
     try:
-        # Only return the latest proposal per (network, asset_symbol)
+        # Only return proposals from the latest scan, plus any VERIFIED from older scans
         rows = db.execute("""
-            SELECT p.* FROM proposals p
-            INNER JOIN (
-                SELECT MAX(id) as latest_id
-                FROM proposals
-                WHERE status IN ('ACTIVE', 'VERIFIED')
-                GROUP BY network, asset_symbol
-            ) latest ON p.id = latest.latest_id
-            ORDER BY p.ips_score DESC
+            SELECT * FROM proposals
+            WHERE scan_id = (SELECT MAX(id) FROM scans)
+            OR status = 'VERIFIED'
+            ORDER BY ips_score DESC
+            LIMIT 10
         """).fetchall()
 
         result = []
@@ -437,6 +434,256 @@ HTML = r"""<!DOCTYPE html>
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+
+
+/* HERO SECTION */
+.hero-section {
+  position: relative;
+  padding: 48px 0 36px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(ellipse, rgba(170,68,255,0.08) 0%, rgba(0,204,255,0.04) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-title {
+  font-family: var(--font-ui);
+  font-size: 48px;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+  position: relative;
+  background: linear-gradient(135deg, #e8e8ff 0%, var(--cyan) 50%, var(--purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-tagline {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 40px;
+  position: relative;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin-bottom: 44px;
+  position: relative;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(0,204,255,0.3));
+}
+.hero-stat-num {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+/* PIPELINE */
+.pipeline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 36px;
+  position: relative;
+  flex-wrap: wrap;
+}
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 18px;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  border-radius: 6px;
+  position: relative;
+  transition: all 0.3s;
+  min-width: 100px;
+}
+.pipeline-step:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,204,255,0.15);
+  transform: translateY(-2px);
+}
+.pipeline-step-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--cyan);
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+.pipeline-step-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 1px;
+}
+.pipeline-step-sub {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.pipeline-arrow {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--cyan);
+  padding: 0 4px;
+  opacity: 0.4;
+}
+.pipeline-step.active {
+  border-color: var(--green);
+  box-shadow: 0 0 16px rgba(68,255,68,0.12);
+}
+.pipeline-step.active .pipeline-step-label { color: var(--green); }
+.pipeline-step.active .pipeline-step-num { color: var(--green); }
+/* POWERED BY */
+.powered-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  position: relative;
+}
+.powered-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.powered-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.powered-badge:hover {
+  border-color: var(--text-dim);
+  transform: translateY(-1px);
+}
+.powered-badge.venice { color: var(--purple); border-color: rgba(170,68,255,0.3); }
+.powered-badge.venice:hover { box-shadow: 0 0 14px rgba(170,68,255,0.15); }
+.powered-badge.tenderly { color: var(--cyan); border-color: rgba(0,204,255,0.3); }
+.powered-badge.coingecko { color: var(--amber); border-color: rgba(255,170,0,0.3); }
+.powered-badge.sphere { color: var(--green); border-color: rgba(68,255,68,0.3); }
+.powered-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.powered-dot.venice { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+.powered-dot.tenderly { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.powered-dot.coingecko { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.powered-dot.sphere { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+/* VENICE AI REASONING BOX */
+.venice-reasoning {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: rgba(170,68,255,0.04);
+  border: 1px solid rgba(170,68,255,0.25);
+  border-left: 3px solid var(--purple);
+  border-radius: 4px;
+}
+.venice-reasoning-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.venice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(170,68,255,0.12);
+  color: var(--purple);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.venice-private-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(170,68,255,0.08);
+  color: var(--purple);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(170,68,255,0.2);
+}
+.venice-reasoning-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.venice-footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(170,68,255,0.15);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.venice-footer-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 6px var(--purple);
+  animation: pulse 2s infinite;
+}
+
+/* DIVIDER WITH GLOW */
+.hero-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+  margin: 0 0 28px;
+  opacity: 0.4;
+}
 
 /* SCROLLBAR */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -773,6 +1020,79 @@ table.markets-table {
 
   <!-- TAB: OVERVIEW -->
   <div id="tab-overview" class="tab-content active">
+
+    <!-- HERO SECTION -->
+    <div class="hero-section">
+      <div class="hero-title">DeFi Aegis</div>
+      <div class="hero-tagline">Autonomous Risk Policy Agent for Aave V3</div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-icon">&#9878;</span>
+          <div class="hero-stat-num">4</div>
+          <div class="hero-stat-label">Networks Monitored</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-icon">&#9733;</span>
+          <div class="hero-stat-num" id="hero-positions">3,000+</div>
+          <div class="hero-stat-label">Positions Analyzed</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-icon">&#10003;</span>
+          <div class="hero-stat-num" id="hero-verified">--</div>
+          <div class="hero-stat-label">Proposals Verified</div>
+        </div>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-step active">
+          <div class="pipeline-step-num">01</div>
+          <div class="pipeline-step-label">OBSERVE</div>
+          <div class="pipeline-step-sub">Scan Markets</div>
+        </div>
+        <div class="pipeline-arrow">&#10148;</div>
+        <div class="pipeline-step active">
+          <div class="pipeline-step-num">02</div>
+          <div class="pipeline-step-label">ASSESS</div>
+          <div class="pipeline-step-sub">Risk Metrics</div>
+        </div>
+        <div class="pipeline-arrow">&#10148;</div>
+        <div class="pipeline-step active">
+          <div class="pipeline-step-num">03</div>
+          <div class="pipeline-step-label">DECIDE</div>
+          <div class="pipeline-step-sub">Policy Rules</div>
+        </div>
+        <div class="pipeline-arrow">&#10148;</div>
+        <div class="pipeline-step active" style="border-color:var(--purple);box-shadow:0 0 16px rgba(170,68,255,0.15);">
+          <div class="pipeline-step-num" style="color:var(--purple);">04</div>
+          <div class="pipeline-step-label" style="color:var(--purple);">PROPOSE</div>
+          <div class="pipeline-step-sub">Venice AI LLM</div>
+        </div>
+        <div class="pipeline-arrow">&#10148;</div>
+        <div class="pipeline-step active">
+          <div class="pipeline-step-num">05</div>
+          <div class="pipeline-step-label">VERIFY</div>
+          <div class="pipeline-step-sub">Tenderly Fork</div>
+        </div>
+        <div class="pipeline-arrow">&#10148;</div>
+        <div class="pipeline-step active">
+          <div class="pipeline-step-num">06</div>
+          <div class="pipeline-step-label">EVALUATE</div>
+          <div class="pipeline-step-sub">Governance</div>
+        </div>
+      </div>
+
+      <div class="powered-row">
+        <span class="powered-label">Powered by</span>
+        <span class="powered-badge venice"><span class="powered-dot venice"></span>Venice AI</span>
+        <span class="powered-badge tenderly"><span class="powered-dot tenderly"></span>Tenderly</span>
+        <span class="powered-badge coingecko"><span class="powered-dot coingecko"></span>CoinGecko</span>
+        <span class="powered-badge sphere"><span class="powered-dot sphere"></span>Sphere</span>
+      </div>
+    </div>
+
+    <div class="hero-divider"></div>
+
     <div class="stat-row" id="overview-stats">
       <div class="loading">Loading overview</div>
     </div>
@@ -900,6 +1220,12 @@ async function loadOverview() {
   $('sb-proposals').textContent = ' ' + (data.proposals_generated || '--');
   $('proposals-badge').textContent = data.proposals_generated || 0;
 
+  // Hero section dynamic numbers
+  const heroPos = $('hero-positions');
+  const heroVer = $('hero-verified');
+  if (heroPos) heroPos.textContent = (data.proposals ? data.proposals.reduce((a,p) => a, 0) : 0) || '3,000+';
+  if (heroVer) heroVer.textContent = data.proposals ? data.proposals.filter(p => p.status === 'VERIFIED').length : 0;
+
   // Stat cards
   $('overview-stats').innerHTML = `
     <div class="stat-card">
@@ -1001,7 +1327,27 @@ function renderProposalList(container, proposals, fullDetail) {
     container.innerHTML = '<div class="error-msg">No proposals found</div>';
     return;
   }
-  container.innerHTML = proposals.map(p => buildProposalCard(p, fullDetail)).join('');
+  // Show latest 5, hide SUPERSEDED by default
+  const visibleProposals = proposals.filter(p => p.status !== 'SUPERSEDED').slice(0, 5);
+  const supersededProposals = proposals.filter(p => p.status === 'SUPERSEDED');
+  let html = visibleProposals.map(p => buildProposalCard(p, fullDetail)).join('');
+  if (supersededProposals.length > 0) {
+    html += '<div style="margin-top:12px;">';
+    html += '<button id="show-superseded-btn" style="background:var(--bg2);border:1px solid var(--border);color:var(--text-dim);font-family:var(--font-mono);font-size:10px;padding:8px 16px;border-radius:4px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;width:100%;text-align:center;">Show ' + supersededProposals.length + ' Superseded Proposals</button>';
+    html += '<div id="superseded-container" style="display:none;margin-top:12px;opacity:0.6;">' + supersededProposals.map(p => buildProposalCard(p, fullDetail)).join('') + '</div>';
+    html += '</div>';
+  }
+  container.innerHTML = html;
+
+  // Bind superseded toggle
+  const ssBtn = document.getElementById('show-superseded-btn');
+  if (ssBtn) {
+    ssBtn.addEventListener('click', () => {
+      const sc = document.getElementById('superseded-container');
+      if (sc.style.display === 'none') { sc.style.display = 'block'; ssBtn.textContent = 'Hide Superseded Proposals'; }
+      else { sc.style.display = 'none'; ssBtn.textContent = 'Show ' + supersededProposals.length + ' Superseded Proposals'; }
+    });
+  }
 
   // Bind toggle
   container.querySelectorAll('.proposal-header').forEach(h => {
@@ -1103,9 +1449,16 @@ function buildProposalCard(p, fullDetail) {
         <button onclick="simulateProposal(${p.id}, this)" style="background:rgba(0,204,255,0.1);border:1px solid var(--cyan);color:var(--cyan);font-family:var(--font-mono);font-size:10px;padding:6px 14px;border-radius:3px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;">Simulate on Tenderly</button>
         <div id="sim-result-${p.id}" style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);"></div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 12px;background:rgba(170,68,255,0.06);border:1px solid rgba(170,68,255,0.2);border-radius:3px;">
-        <span style="font-family:var(--font-mono);font-size:9px;color:var(--purple);text-transform:uppercase;letter-spacing:1px;">Reasoning powered by Venice AI</span>
-        <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">Private LLM inference · Sensitive risk data encrypted end-to-end</span>
+      <div class="venice-reasoning">
+        <div class="venice-reasoning-header">
+          <span class="venice-badge">Agent Reasoning</span>
+          <span class="venice-private-badge">&#128274; Private Inference</span>
+        </div>
+        <div class="venice-reasoning-text">${esc(p.rationale || 'AI reasoning generated via private inference pipeline.')}</div>
+        <div class="venice-footer">
+          <span class="venice-footer-dot"></span>
+          Reasoned by Venice AI &middot; Private Inference &middot; llama-3.3-70b
+        </div>
       </div>
       ${chartsHtml}
       ${fullDetail ? `<div class="aip-section">

@@ -4,6 +4,7 @@ Fetches at-risk positions from Sphere API (Aave only).
 Handles paginated responses.
 """
 
+import json
 from config import AAVE_NETWORKS, HEALTH_FACTOR_MAX, MIN_POSITION_USD
 from api import fetch_aave_users
 
@@ -107,8 +108,9 @@ def scan_positions(conn, scan_id, timestamp):
                 INSERT INTO positions
                 (scan_id, timestamp, network, wallet_address, health_factor,
                  total_supply_usd, total_collateral_usd, total_borrow_usd,
-                 supplied_assets, borrowed_assets, position_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 supplied_assets, borrowed_assets, position_type,
+                 supplied_json, borrowed_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 scan_id, timestamp, network,
                 user["wallet_address"], hf_val,
@@ -118,6 +120,8 @@ def scan_positions(conn, scan_id, timestamp):
                 summarize_assets(supplied),
                 summarize_assets(borrowed),
                 dom_class,
+                json.dumps(supplied),
+                json.dumps(borrowed),
             ))
             count += 1
 

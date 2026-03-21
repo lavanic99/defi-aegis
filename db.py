@@ -128,9 +128,23 @@ def init_db():
             raw_decisions TEXT
         );
     """)
+
+    # ── Migrations: add new columns if they don't exist ──
+    _add_column_if_missing(conn, "positions", "supplied_json", "TEXT")
+    _add_column_if_missing(conn, "positions", "borrowed_json", "TEXT")
+    _add_column_if_missing(conn, "diagnostics", "collateral_breakdown", "TEXT")
+
     conn.commit()
     conn.close()
     print("  ✓ Database initialized")
+
+
+def _add_column_if_missing(conn, table, column, col_type):
+    """Add a column to a table if it doesn't already exist."""
+    cols = [row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_type}")
+        print(f"  ✓ Added column {table}.{column}")
 
 
 if __name__ == "__main__":

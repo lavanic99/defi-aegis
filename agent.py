@@ -96,9 +96,13 @@ def run_agent_cycle():
         total_sim = sum(1 for r in sim_results if not r.get("skipped"))
         urls = []
         for r in sim_results:
+            prop_id = r.get("proposal_id")
+            if r.get("success") and not r.get("skipped") and prop_id:
+                conn.execute("UPDATE proposals SET status = 'VERIFIED' WHERE id = ?", (prop_id,))
             for tx in r.get("transactions", []):
                 if tx.get("share_url"):
                     urls.append(tx["share_url"])
+        conn.commit()
         print(f"  Verified: {verified}/{total_sim} proposals executable on mainnet")
         for url in urls:
             print(f"    -> {url}")

@@ -83,11 +83,12 @@ DeFi Aegis runs a **6-phase agent loop** inspired by institutional risk manageme
 
 ## :trophy: Hackathon Tracks
 
-| Track | Prize Pool | Why DeFi Aegis Qualifies |
-|-------|-----------|--------------------------|
-| **Venice AI** | $11,500 | Private inference for reasoning over sensitive DeFi risk data. Risk models and position data never leave the agent — only governance proposals are public. |
-| **Protocol Labs: Let the Agent Cook** | $8,000 | Fully autonomous agent that observes, reasons, and acts without human intervention. Produces verifiable on-chain actions (calldata) with simulation proofs. |
-
+| Track | Why DeFi Aegis Qualifies |
+|-------|---------------------------|
+| **Venice AI — Private Agents, Trusted Actions** | Private inference for reasoning over sensitive DeFi risk data. Risk models and position data never leave the agent — only governance proposals are public. |
+| **Protocol Labs — Let the Agent Cook** | Fully autonomous agent that observes, reasons, and acts without human intervention. Produces verifiable on-chain actions (calldata) with Tenderly simulation proofs. |
+| **Lido — Vault Position Monitor + Alert Agent** | Monitors wstETH positions across Ethereum Prime (Lido instance), detects risk anomalies in Lido-collateralized markets, and proposes parameter changes to protect against bad debt. |
+| **Synthesis Open Track** | Community-funded open track. DeFi Aegis demonstrates a novel approach to autonomous DeFi risk management combining private AI reasoning, real-time market monitoring, and verifiable governance proposals. |
 ---
 
 ## :wrench: Tech Stack
